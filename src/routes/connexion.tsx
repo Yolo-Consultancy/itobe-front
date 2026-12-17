@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { authentifierApi, sauvegarderSession } from "@/lib/auth";
+import { normaliserPortailCompte } from "@/lib/portal";
 import { AuthApi } from "@/lib/api-client";
 import { fusionnerPanierApresConnexion } from "@/lib/panier/merge-on-login";
 import { useSession } from "@/hooks/use-session";
@@ -92,7 +93,7 @@ function Connexion() {
     if (cible) void navigate(cible);
   }, [session, redirect, navigate]);
 
-  const allerApresAuth = (role: Role) => {
+  const allerApresAuth = (role: Role, portail?: "edition" | "media") => {
     if (redirect) {
       const cible = parseRedirectPath(redirect);
       if (cible) {
@@ -100,7 +101,7 @@ function Connexion() {
         return;
       }
     }
-    void navigate({ to: destinationApresConnexion(role) });
+    void navigate({ to: destinationApresConnexion(role, portail) });
   };
 
   const soumettre = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -145,15 +146,17 @@ function Connexion() {
 
         if (data?.user) {
           const user = data.user;
+          const portail = normaliserPortailCompte(user.portail);
           sauvegarderSession({
             id: user._id || user.id,
             email: user.email,
             nom: user.nom,
             prenom: user.prenom || "",
             role: user.role,
+            ...(portail ? { portail } : {}),
           });
           await fusionnerPanierApresConnexion();
-          allerApresAuth((user.role as Role) || "lecteur");
+          allerApresAuth((user.role as Role) || "lecteur", portail);
           return;
         }
       } else {
@@ -163,7 +166,7 @@ function Connexion() {
           return;
         }
 
-        allerApresAuth(user.role);
+        allerApresAuth(user.role, user.portail);
       }
     } catch (err: any) {
       if (mode === "inscription" && err.statusCode === 409) {
@@ -201,14 +204,18 @@ function Connexion() {
             </button>
           ) : (
             <Link
-              to={destinationMonEspace(session.role as Role)}
+              to={destinationMonEspace(session.role as Role, session.portail)}
               className="rounded-sm bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground"
             >
               {labelMonEspace(session.role as Role)}
             </Link>
           )}
           <Link
-            to={session.role === "lecteur" ? "/edition" : "/media"}
+            to={
+              session.role === "lecteur" || session.portail === "edition"
+                ? "/edition"
+                : "/media"
+            }
             className="rounded-sm border border-border px-5 py-2.5 text-sm"
           >
             Retour au site

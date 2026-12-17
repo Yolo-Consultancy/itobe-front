@@ -1,5 +1,6 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useRole } from "@/hooks/use-role";
+import { useSession } from "@/hooks/use-session";
 import { destinationMonProfil } from "@/lib/redirect-navigation";
 
 export const Route = createFileRoute("/profil")({
@@ -14,5 +15,6 @@ export const Route = createFileRoute("/profil")({
 
 function ProfilRedirect() {
   const { role } = useRole();
-  return <Navigate to={destinationMonProfil(role)} />;
+  const { session } = useSession();
+  return <Navigate to={destinationMonProfil(role, session?.portail)} />;
 }

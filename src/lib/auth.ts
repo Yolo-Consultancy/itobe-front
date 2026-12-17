@@ -1,4 +1,5 @@
 import type { Role } from "@/lib/admin-data";
+import { normaliserPortailCompte, type PortailCompte } from "@/lib/portal";
 import { AuthApi, clearTokens } from "./api-client";
 import { fusionnerPanierApresConnexion } from "./panier/merge-on-login";
 
@@ -8,6 +9,7 @@ export type SessionUtilisateur = {
   nom: string;
   prenom: string;
   role: Role;
+  portail?: PortailCompte;
 };
 
 const CLE_SESSION = "itobe.session";
@@ -16,17 +18,22 @@ const CLE_ROLE = "itobe.role";
 /**
  * Authentification réelle avec l'API. Aucun compte de secours n'est embarqué dans le navigateur.
  */
-export async function authentifierApi(email: string, password: string): Promise<SessionUtilisateur | null> {
+export async function authentifierApi(
+  email: string,
+  password: string,
+): Promise<SessionUtilisateur | null> {
   try {
     const data = await AuthApi.login({ email, password });
     const user = data?.user ?? data?.data?.user;
     if (!user) return null;
+    const portail = normaliserPortailCompte(user.portail);
     const session: SessionUtilisateur = {
       id: user._id || user.id,
       email: user.email,
       nom: user.nom,
       prenom: user.prenom || "",
       role: user.role as Role,
+      ...(portail ? { portail } : {}),
     };
     sauvegarderSession(session);
     await fusionnerPanierApresConnexion();
@@ -49,7 +56,12 @@ export function lireSession(): SessionUtilisateur | null {
   try {
     const raw = localStorage.getItem(CLE_SESSION);
     if (!raw) return null;
-    const session = JSON.parse(raw) as SessionUtilisateur;
+    const storedSession = JSON.parse(raw) as SessionUtilisateur;
+    const portail = normaliserPortailCompte(storedSession.portail);
+    const session = {
+      ...storedSession,
+      ...(portail ? { portail } : {}),
+    };
     const roleSensible = session.role === "admin" || session.role === "editeur" || session.role === "comptable";
     if (roleSensible && !localStorage.getItem("itobe.token")) return null;
     return session;

@@ -1,6 +1,7 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { useRole } from "@/hooks/use-role";
+import { useSession } from "@/hooks/use-session";
 import { destinationMonProfil } from "@/lib/redirect-navigation";
 
 const searchSchema = z.object({
@@ -25,8 +26,9 @@ export const Route = createFileRoute("/tableau-de-bord")({
 function TableauDeBord() {
   const { onglet } = Route.useSearch();
   const { role } = useRole();
+  const { session } = useSession();
   if (onglet === "parametres" || onglet === "profil") {
-    return <Navigate to={destinationMonProfil(role)} />;
+    return <Navigate to={destinationMonProfil(role, session?.portail)} />;
   }
   return <Navigate to="/admin" />;
 }

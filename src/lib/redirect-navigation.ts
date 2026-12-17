@@ -1,5 +1,6 @@
 import type { NavigateOptions } from "@tanstack/react-router";
 import type { Role } from "@/lib/admin-data";
+import type { PortailCompte } from "@/lib/portal";
 
 /** Construit l'URL de retour après connexion pour le checkout d'un livre. */
 export function buildAchatRedirect(slug: string, format?: "numerique" | "papier"): string {
@@ -48,16 +49,16 @@ export function parseRedirectPath(redirect: string): NavigateOptions | null {
 }
 
 /** Destination par défaut après connexion (hors parcours d'achat). */
-export function destinationApresConnexion(role: Role): string {
-  if (role === "admin") return "/admin/media";
+export function destinationApresConnexion(role: Role, portail?: PortailCompte): string {
+  if (role === "admin") return portail === "edition" ? "/admin/edition" : "/admin/media";
   if (role === "editeur") return "/admin/edition";
   if (role === "comptable") return "/admin/comptabilite";
   return "/edition";
 }
 
 /** Espace personnel (back-office ou espace lecteur). */
-export function destinationMonEspace(role: Role): string {
-  if (role === "admin") return "/admin/media";
+export function destinationMonEspace(role: Role, portail?: PortailCompte): string {
+  if (role === "admin") return portail === "edition" ? "/admin/edition" : "/admin/media";
   if (role === "editeur") return "/admin/edition";
   if (role === "comptable") return "/admin/comptabilite";
   return "/admin";
@@ -74,8 +75,15 @@ export function labelMonEspace(role: Role): string {
 /** Page Mon profil dans l'espace correspondant au rôle. */
 export function destinationMonProfil(
   role: Role,
-): "/admin/media/mon-profil" | "/admin/edition/mon-profil" | "/admin/comptabilite/mon-profil" | "/admin/mon-profil" {
-  if (role === "admin") return "/admin/media/mon-profil";
+  portail?: PortailCompte,
+):
+  | "/admin/media/mon-profil"
+  | "/admin/edition/mon-profil"
+  | "/admin/comptabilite/mon-profil"
+  | "/admin/mon-profil" {
+  if (role === "admin") {
+    return portail === "edition" ? "/admin/edition/mon-profil" : "/admin/media/mon-profil";
+  }
   if (role === "editeur") return "/admin/edition/mon-profil";
   if (role === "comptable") return "/admin/comptabilite/mon-profil";
   return "/admin/mon-profil";

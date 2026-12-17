@@ -3,6 +3,7 @@ import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { AccesRestreint } from "@/components/admin-ui";
 import { MonProfilPage } from "@/components/dashboard/mon-profil-page";
 import { useRole } from "@/hooks/use-role";
+import { useSession } from "@/hooks/use-session";
 import { destinationMonProfil } from "@/lib/redirect-navigation";
 
 export const Route = createFileRoute("/admin/mon-profil")({
@@ -11,9 +12,10 @@ export const Route = createFileRoute("/admin/mon-profil")({
 
 function AdminMonProfil() {
   const { role } = useRole();
+  const { session } = useSession();
 
   if (role === "admin" || role === "editeur") {
-    return <Navigate to={destinationMonProfil(role)} replace />;
+    return <Navigate to={destinationMonProfil(role, session?.portail)} replace />;
   }
 
   if (role !== "lecteur") {

@@ -21,7 +21,7 @@ export function SiteHeader() {
   const { role } = useRole();
   const navigate = useNavigate();
   const [ouvert, setOuvert] = useState(false);
-  const espaceUrl = destinationMonEspace(role);
+  const espaceUrl = destinationMonEspace(role, session?.portail);
   const espaceLabel =
     role === "admin"
       ? t.nav.auth.espaceAdmin

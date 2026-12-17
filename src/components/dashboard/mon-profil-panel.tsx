@@ -6,6 +6,7 @@ import { useSession } from "@/hooks/use-session";
 import { useRole } from "@/hooks/use-role";
 import { AuthApi, BibliothequeApi, getToken } from "@/lib/api-client";
 import { sauvegarderSession, deconnecter } from "@/lib/auth";
+import { normaliserPortailCompte } from "@/lib/portal";
 import { MonProfilAuteurSection } from "@/components/dashboard/mon-profil-auteur-section";
 
 function Interrupteur({
@@ -213,12 +214,14 @@ export function MonProfilPanel() {
 
       const res = await AuthApi.updateProfile(payload);
       if (res?.data) {
+        const portail = normaliserPortailCompte(res.data.portail) ?? session?.portail;
         sauvegarderSession({
           id: res.data._id || session?.id,
           email: res.data.email || email,
           nom: res.data.nom || nom,
           prenom: res.data.prenom || prenom,
           role: (res.data.role as any) || userRole,
+          ...(portail ? { portail } : {}),
         });
       }
       setMessageEnregistre("Modifications enregistrées avec succès.");
